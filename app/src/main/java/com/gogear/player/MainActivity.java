@@ -147,9 +147,12 @@ public class MainActivity extends Activity {
 
     private void scanLibrary() {
         bg.execute(() -> {
-            allAudio = LocalLibrary.scanAudio(this);
+            allAudio = LocalLibrary.scanAudio(this, cfg.musicFolder);
+            if (allAudio.isEmpty() && cfg.musicFolder != null && !cfg.musicFolder.isEmpty()) {
+                allAudio = LocalLibrary.scanAudio(this, "");
+            }
             allVideo = LocalLibrary.scanVideo(this);
-            ui.post(() -> showHud("🎵 " + allAudio.size() + " songs · " + allVideo.size() + " videos"));
+            ui.post(() -> showHud("📁 " + (cfg.musicFolder.isEmpty() ? "All" : cfg.musicFolder) + ": " + allAudio.size() + " songs"));
         });
     }
 
@@ -670,12 +673,22 @@ public class MainActivity extends Activity {
             case "set_audio": setAudioOutput(it.value); break;
             case "settings": {
                 NavFrame nf = new NavFrame(); nf.kind = "menu"; nf.title = "⚙️ Settings";
+                nf.items.add(new MenuItem("📁", "Music Folder", cfg.musicFolder.isEmpty() ? "All" : cfg.musicFolder, "pick_folder", "", 0));
                 nf.items.add(new MenuItem("🔊", "Click Sound", cfg.clickSound ? "ON" : "OFF", "t_sound", "", 0));
                 nf.items.add(new MenuItem("📳", "Vibration", cfg.clickHaptic ? "ON" : "OFF", "t_haptic", "", 0));
                 nf.items.add(new MenuItem("🎨", "Theme", th().name + " ›", "themes", "", 0));
                 nf.items.add(new MenuItem("🔄", "Rescan Library", "", "rescan", "", 0));
                 pushFrame(nf); break;
             }
+            case "pick_folder": {
+                String[] opts = {"Music", "Music/yt", "Download", ""};
+                String[] labels = {"Music", "Music/yt", "Download", "All Folders"};
+                NavFrame nf = new NavFrame(); nf.kind = "menu"; nf.title = "📁 Music Folder";
+                for (int i = 0; i < opts.length; i++)
+                    nf.items.add(new MenuItem("📁", labels[i], opts[i].equals(cfg.musicFolder) ? "●" : "", "set_folder", opts[i], i));
+                pushFrame(nf); break;
+            }
+            case "set_folder": cfg.musicFolder = it.value; cfg.save(this); popFrame(); scanLibrary(); break;
             case "t_sound": cfg.clickSound = !cfg.clickSound; wheel.soundEnabled = cfg.clickSound; cfg.save(this); popFrame(); showHud("🔊 Click: " + (cfg.clickSound ? "ON" : "OFF")); break;
             case "t_haptic": cfg.clickHaptic = !cfg.clickHaptic; wheel.hapticEnabled = cfg.clickHaptic; cfg.save(this); popFrame(); showHud("📳 Vibration: " + (cfg.clickHaptic ? "ON" : "OFF")); break;
             case "rescan": scanLibrary(); break;

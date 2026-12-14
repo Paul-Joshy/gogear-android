@@ -26,7 +26,7 @@ public class LocalLibrary {
         }
     }
 
-    public static List<Track> scanAudio(Context ctx) {
+    public static List<Track> scanAudio(Context ctx, String folderFilter) {
         List<Track> out = new ArrayList<>();
         String[] proj = {
             MediaStore.Audio.Media._ID,
@@ -36,9 +36,15 @@ public class LocalLibrary {
             MediaStore.Audio.Media.DATA,
             MediaStore.Audio.Media.DURATION
         };
+        String sel = MediaStore.Audio.Media.IS_MUSIC + "!= 0";
+        String[] args = null;
+        if (folderFilter != null && !folderFilter.trim().isEmpty()) {
+            sel += " AND " + MediaStore.Audio.Media.DATA + " LIKE ?";
+            args = new String[]{"%/" + folderFilter.trim().replaceAll("^/+|/+$", "") + "/%"};
+        }
         try (Cursor c = ctx.getContentResolver().query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj,
-                MediaStore.Audio.Media.IS_MUSIC + "!= 0", null,
+                sel, args,
                 MediaStore.Audio.Media.TITLE + " ASC")) {
             if (c != null) {
                 while (c.moveToNext()) {

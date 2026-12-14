@@ -13,6 +13,7 @@ public class AppConfig {
     public int theme = 0;
     public boolean clickSound = true;
     public boolean clickHaptic = true;
+    public String musicFolder = "Music";
     public String playlistDir = "";
 
     public static AppConfig load(Context ctx) {
@@ -32,6 +33,7 @@ public class AppConfig {
                 cfg.theme = o.optInt("theme", 0);
                 cfg.clickSound = o.optBoolean("click_sound", true);
                 cfg.clickHaptic = o.optBoolean("click_haptic", true);
+                cfg.musicFolder = o.optString("music_folder", "Music");
                 cfg.playlistDir = o.optString("playlist_dir", "");
             }
         } catch (Exception ignored) {}
@@ -47,6 +49,7 @@ public class AppConfig {
             o.put("theme", theme);
             o.put("click_sound", clickSound);
             o.put("click_haptic", clickHaptic);
+            o.put("music_folder", musicFolder);
             o.put("playlist_dir", playlistDir);
             fos.write(o.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {}
